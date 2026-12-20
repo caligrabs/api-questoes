@@ -1,6 +1,6 @@
 import os
 from flask import Flask, jsonify
-from api_questoes import ErroConsultaSupabase, buscar_dica, buscar_questao
+from api_questoes import ErroConsultaSupabase, buscar_correta, buscar_dica, buscar_questao
 
 app = Flask(__name__)
 
@@ -22,6 +22,18 @@ def rota_questao(numero: int):
     if questao is None:
         return jsonify({"erro": "Questão não encontrada."}), 404
     return jsonify(questao), 200
+
+
+@app.get("/questoes/<int:numero>/correta")
+def rota_correta(numero: int):
+    try:
+        correta = buscar_correta(numero)
+    except ValueError as erro:
+        return jsonify({"erro": str(erro)}), 404
+    except ErroConsultaSupabase as erro:
+        return jsonify({"erro": str(erro)}), int(erro.status)
+
+    return jsonify({"numero": numero, "correta": correta}), 200
 
 
 @app.get("/dica/<int:numero>")
