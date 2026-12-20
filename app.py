@@ -10,7 +10,7 @@ def health():
     return jsonify({"status": "ok"}), 200
 
 
-@app.get("/questoes/<int:numero>")
+@app.get("/questao/<int:numero>")
 def rota_questao(numero: int):
     try:
         questao = buscar_questao(numero)
@@ -24,7 +24,7 @@ def rota_questao(numero: int):
     return jsonify(questao), 200
 
 
-@app.get("/questoes/<int:numero>/correta")
+@app.get("/questao/<int:numero>/correta")
 def rota_correta(numero: int):
     try:
         correta = buscar_correta(numero)
