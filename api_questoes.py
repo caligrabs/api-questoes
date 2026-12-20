@@ -8,7 +8,8 @@ from http.client import HTTPSConnection, HTTPException
 from urllib.parse import urlencode, urlsplit
 
 
-CAMPOS_BANCO = ("numero", "enunciado", "dificuldade", "alternativas")
+CAMPOS_BANCO = ("numero", "enunciado", "dificuldade", "alt_a", "alt_b", "alt_c", "alt_d")
+CAMPOS_ALTERNATIVAS = ("alt_a", "alt_b", "alt_c", "alt_d")
 
 
 class ErroConsultaSupabase(RuntimeError):
@@ -23,14 +24,17 @@ def buscar_questao(numero: int) -> dict | None:
     if questao is None:
         return None
 
+    alternativas = [questao[campo] for campo in CAMPOS_ALTERNATIVAS]
+
     return {
         "id": questao["numero"],
         "numero": questao["numero"],
         "enunciado": questao["enunciado"],
-        "alternativas": questao["alternativas"],
+        "alternativas": alternativas,
         "pontuacao": None,
         "dificuldade": questao["dificuldade"],
     }
+
 
 def buscar_correta(numero: int) -> int:
     """Busca apenas o índice da alternativa correta para validação no servidor."""
@@ -41,6 +45,7 @@ def buscar_correta(numero: int) -> int:
     if type(correta) is not int:
         raise ErroConsultaSupabase(HTTPStatus.BAD_GATEWAY, "Resposta correta inválida no Supabase.")
     return correta
+
 
 def buscar_dica(numero: int) -> str | None:
     """Lê a dica da questão pelo backend, após a migração no Supabase."""
